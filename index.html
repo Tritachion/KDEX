@@ -350,7 +350,7 @@ function render(){
   section._metaEl=meta;
   section._barEl=span;
   left.append(title,meta,mini);
-  const right=document.createElement("div");right.className="chev";right.textContent=(openGen===g||query)?"⌄":"›";
+  const right=document.createElement("div");right.className="chev";right.textContent=(openGen===g||query)?"\u2BC6":"\u2BC8";
   head.append(left,right);head.addEventListener("click",()=>{openGen=openGen===g?0:g;render()});section.append(head);
   if(openGen===g||query){const grid=document.createElement("div");grid.className="grid";filtered.forEach(p=>grid.append(makeCard(p,section)));if(!filtered.length){const e=document.createElement("div");e.className="empty";e.textContent="Keine Treffer";grid.append(e)}section.append(grid)}
   container.append(section);
