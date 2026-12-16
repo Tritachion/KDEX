@@ -137,7 +137,7 @@ const VARIANTS=[
  {key:"fa",full:"Full Art",short:"FA"},
  {key:"ir",full:"Illustration Rare",short:"IR"}
 ];
-let pokemon=[], status={}, activeFilter="all", openGen=1, dataReady=false;
+let pokemon=[], status={}, activeFilter="all", openGen=1, dataReady=false, searchTimer=null;
 const $=id=>document.getElementById(id);
 
 function emptyEntry(){return{normal:false,fa:false,ir:false};}
@@ -257,9 +257,10 @@ function updateGenHeader(section){
  if(!section||!section._genItems||!section._metaEl||!section._barEl)return;
  const all=section._genItems;
  const c=counts(all);
+ const pct=Math.round(c.have/all.length*100);
  const minId=Math.min(...all.map(p=>p.id));
  const maxId=Math.max(...all.map(p=>p.id));
- section._metaEl.textContent=`${c.have} / ${all.length} vorhanden · #${String(minId).padStart(3,"0")}–${maxId}`;
+ section._metaEl.textContent=`${c.have} / ${all.length} vorhanden (${pct}%) · #${String(minId).padStart(3,"0")}–${maxId}`;
  section._barEl.style.width=(c.have/all.length*100)+"%";
 }
 function matches(p){
@@ -346,6 +347,7 @@ function render(focusGen=0){
  for(let g=1;g<=9;g++){
   const all=pokemon.filter(p=>p.gen===g), filtered=all.filter(matches), c=counts(all);
   if(query&&filtered.length===0)continue;
+  const pct=Math.round(c.have/all.length*100);
   const minId=Math.min(...all.map(p=>p.id));
   const maxId=Math.max(...all.map(p=>p.id));
   const section=document.createElement("section");section.className="gen";
@@ -353,7 +355,7 @@ function render(focusGen=0){
   const head=document.createElement("div");head.className="genhead";
   const left=document.createElement("div");left.style.flex="1";
   const title=document.createElement("div");title.className="gentitle";title.textContent=`Generation ${genRoman[g-1]} · ${genNames[g-1]}`;
-  const meta=document.createElement("div");meta.className="genmeta";meta.textContent=`${c.have} / ${all.length} vorhanden · #${String(minId).padStart(3,"0")}–${maxId}`;
+  const meta=document.createElement("div");meta.className="genmeta";meta.textContent=`${c.have} / ${all.length} vorhanden (${pct}%) · #${String(minId).padStart(3,"0")}–${maxId}`;
   const mini=document.createElement("div");mini.className="mini";const span=document.createElement("span");span.style.width=(c.have/all.length*100)+"%";mini.append(span);
   section._genItems=all;
   section._metaEl=meta;
@@ -378,7 +380,7 @@ function exportData(){
  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="pokedex-1025-sicherung.json";a.click();URL.revokeObjectURL(url);
 }
 $("filters").addEventListener("click",e=>{const b=e.target.closest("[data-filter]");if(!b)return;activeFilter=b.dataset.filter;document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x===b));render()});
-$("search").addEventListener("input",()=>render());$("sort").addEventListener("change",()=>{if($("sort").value==="name")pokemon.sort((a,b)=>a.name.localeCompare(b.name,"de"));else pokemon.sort((a,b)=>a.id-b.id);render()});
+$("search").addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>render(),220)});$("sort").addEventListener("change",()=>{if($("sort").value==="name")pokemon.sort((a,b)=>a.name.localeCompare(b.name,"de"));else pokemon.sort((a,b)=>a.id-b.id);render()});
 $("themeBtn").addEventListener("click",()=>{const root=document.documentElement;const now=root.dataset.theme||"auto";root.dataset.theme=now==="dark"?"light":now==="light"?"auto":"dark";localStorage.setItem("pokedex1025-theme",root.dataset.theme);});
 const savedTheme=localStorage.getItem("pokedex1025-theme");if(savedTheme)document.documentElement.dataset.theme=savedTheme;
 $("exportBtn").addEventListener("click",exportData);
