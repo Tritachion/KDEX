@@ -55,7 +55,11 @@ input,select,button{font:inherit}input[type=search],select{width:100%;background
 .poke.owned-ir .state{color:#a855f7}
 .poke.owned-ir .dot{background:#9333ea}
 
-.poke.owned-all{border-color:#2563eb;background:linear-gradient(135deg,color-mix(in srgb,#19a66d 70%,var(--card)) 0%,color-mix(in srgb,#2563eb 70%,var(--card)) 52%,color-mix(in srgb,#9333ea 70%,var(--card)) 100%)}
+.poke.owned-all{border-color:var(--gold);background:linear-gradient(135deg,color-mix(in srgb,#19a66d 70%,var(--card)) 0%,color-mix(in srgb,#2563eb 70%,var(--card)) 52%,color-mix(in srgb,#9333ea 70%,var(--card)) 100%)}
+@media(prefers-color-scheme:dark){
+ :root:not([data-theme="light"]) .poke.owned-all{background:linear-gradient(135deg,color-mix(in srgb,#19a66d 90%,var(--card)) 0%,color-mix(in srgb,#2563eb 90%,var(--card)) 52%,color-mix(in srgb,#9333ea 90%,var(--card)) 100%)}
+}
+:root[data-theme="dark"] .poke.owned-all{background:linear-gradient(135deg,color-mix(in srgb,#19a66d 90%,var(--card)) 0%,color-mix(in srgb,#2563eb 90%,var(--card)) 52%,color-mix(in srgb,#9333ea 90%,var(--card)) 100%)}
 .poke.owned-all .state{color:var(--text)}
 .poke.owned-all .dot{background:linear-gradient(135deg,#19a66d,#2563eb,#9333ea)}
 
