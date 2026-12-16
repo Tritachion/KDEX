@@ -38,7 +38,7 @@ main{max-width:850px;margin:auto;padding:14px}
 .controls{display:grid;grid-template-columns:1fr auto;gap:8px;margin:12px 0}
 input,select,button{font:inherit}input[type=search],select{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px;min-height:44px}
 .filters{display:flex;gap:7px;overflow:auto;padding:1px 0 10px;scrollbar-width:none}.chip{white-space:nowrap;border:1px solid var(--line);border-radius:99px;padding:8px 12px;background:var(--panel);color:var(--muted);font-size:13px;cursor:pointer}.chip.active{background:#e63946;color:white;border-color:#e63946}
-.gen{background:var(--panel);border:1px solid var(--line);border-radius:16px;margin:10px 0;overflow:hidden}.genhead{display:flex;align-items:center;justify-content:space-between;padding:13px 14px;cursor:pointer;gap:10px}.gentitle{font-weight:800}.genmeta{font-size:12px;color:var(--muted)}.mini{height:5px;background:var(--line);border-radius:20px;margin-top:6px;overflow:hidden}.mini span{display:block;height:100%;background:var(--green);transition:width .2s}.chev{color:var(--muted);font-size:18px}
+.gen{background:var(--panel);border:1px solid var(--line);border-radius:16px;margin:10px 0;overflow:hidden;scroll-margin-top:84px}.genhead{display:flex;align-items:center;justify-content:space-between;padding:13px 14px;cursor:pointer;gap:10px}.gentitle{font-weight:800}.genmeta{font-size:12px;color:var(--muted)}.mini{height:5px;background:var(--line);border-radius:20px;margin-top:6px;overflow:hidden}.mini span{display:block;height:100%;background:var(--green);transition:width .2s}.chev{color:var(--muted);font-size:18px}
 .grid{padding:0 10px 12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 
 .poke{position:relative;background:var(--card);border:1px solid var(--line);border-radius:13px;min-width:0;padding:7px 6px 8px;text-align:center;user-select:none;transition:border-color .15s,background .15s;display:flex;flex-direction:column}
@@ -330,17 +330,26 @@ function makeCard(p,section){
  el.append(img,num,name,stateEl,dot,checks);
  return el;
 }
-function render(){
+function scrollToGenTop(section){
+ if(!section)return;
+ const header=document.querySelector("header");
+ const offset=(header?header.getBoundingClientRect().bottom:0)+8;
+ const top=section.getBoundingClientRect().top+window.scrollY-offset;
+ window.scrollTo({top:Math.max(0,top),behavior:"instant"});
+}
+function render(focusGen=0){
  if(!dataReady)return;
  updateSummary();
  const container=$("generations");container.innerHTML="";
  const query=$("search").value.trim();
+ let targetSection=null;
  for(let g=1;g<=9;g++){
   const all=pokemon.filter(p=>p.gen===g), filtered=all.filter(matches), c=counts(all);
   if(query&&filtered.length===0)continue;
   const minId=Math.min(...all.map(p=>p.id));
   const maxId=Math.max(...all.map(p=>p.id));
   const section=document.createElement("section");section.className="gen";
+  if(g===focusGen)targetSection=section;
   const head=document.createElement("div");head.className="genhead";
   const left=document.createElement("div");left.style.flex="1";
   const title=document.createElement("div");title.className="gentitle";title.textContent=`Generation ${genRoman[g-1]} · ${genNames[g-1]}`;
@@ -351,11 +360,18 @@ function render(){
   section._barEl=span;
   left.append(title,meta,mini);
   const right=document.createElement("div");right.className="chev";right.textContent=(openGen===g||query)?"\u2BC6":"\u2BC8";
-  head.append(left,right);head.addEventListener("click",()=>{openGen=openGen===g?0:g;render()});section.append(head);
+  head.append(left,right);head.addEventListener("click",()=>{
+   const willOpen=openGen!==g;
+   openGen=willOpen?g:0;
+   render(willOpen?g:0);
+  });section.append(head);
   if(openGen===g||query){const grid=document.createElement("div");grid.className="grid";filtered.forEach(p=>grid.append(makeCard(p,section)));if(!filtered.length){const e=document.createElement("div");e.className="empty";e.textContent="Keine Treffer";grid.append(e)}section.append(grid)}
   container.append(section);
  }
  if(!container.children.length){const e=document.createElement("div");e.className="empty";e.textContent="Keine Pokémon für diesen Filter gefunden.";container.append(e)}
+ if(targetSection){
+  requestAnimationFrame(()=>scrollToGenTop(targetSection));
+ }
 }
 function exportData(){
  const blob=new Blob([JSON.stringify({app:"Pokedex1025",version:2,exportedAt:new Date().toISOString(),status},null,2)],{type:"application/json"});
